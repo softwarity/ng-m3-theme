@@ -1,6 +1,6 @@
 {
   "name": "@softwarity/ng-m3-theme",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Material 3 theme for Angular Material in Catppuccin colours (Latte light, Macchiato dark): every --mat-sys-* colour role, embedded fonts, utility classes and mat-icon animations.",
   "license": "MIT",
   "author": "Softwarity",
