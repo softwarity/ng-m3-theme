@@ -2,6 +2,10 @@
 
 ## NEXT RELEASE
 
+---
+
+## 0.1.1
+
 - Light scheme easier to read. The ink is darkened from Latte's soft text, same hue: `on-surface` 12:1 on the base (was 7:1), `on-surface-variant` 7:1 (was 5.5:1). `outline-variant` is Latte `overlay0` (2.3:1, was 1.6:1), so outlined cards, tables and dividers show.
 - Containers are pastel in both schemes: the accent mixed into the base (25% light, 20% dark) with the accent as ink at 7:1, instead of Material's tone 90 at full chroma, which gave a fluorescent cyan in light. The tonal palettes (fixed roles) are capped at chroma 24.
 - A disabled interactive chip no longer gets the pointer cursor.

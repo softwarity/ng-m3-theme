@@ -2,7 +2,7 @@
 
 Material 3 theme for Angular Material, in [Catppuccin](https://catppuccin.com) colours: **Latte** in light, **Macchiato** in dark. Every `--mat-sys-*` colour role is filled, with embedded fonts (no CDN), utility classes and `<mat-icon>` animations.
 
-Current release: <!-- version -->**0.1.0**<!-- /version -->. The release workflow rewrites this line, see [Releases](https://github.com/softwarity/ng-m3-theme/releases).
+Current release: <!-- version -->**0.1.1**<!-- /version -->. The release workflow rewrites this line, see [Releases](https://github.com/softwarity/ng-m3-theme/releases).
 
 ## Install
 
