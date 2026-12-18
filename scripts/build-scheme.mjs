@@ -18,9 +18,18 @@
 //   outlines, the accents), the role takes it: Latte for light, Macchiato for
 //   dark. The tables below name, for each role, the Catppuccin colour picked
 //   and the Material tone it stands for, so the choice can be checked.
-// - Where Catppuccin has NONE (the containers, the fixed roles), the role takes
-//   Material's own tone, computed in the hue and chroma of the Catppuccin
-//   accent (HCT, the colour space Material itself uses).
+// - The CONTAINERS are what Catppuccin itself does for a tinted surface: the
+//   accent mixed into the flavour's base (25% in light, 20% in dark), with the
+//   accent as ink, moved in tone until it reads at 7:1 on it. Material's own
+//   tone 90 at the accent's full chroma gave a fluorescent cyan in light.
+// - The FIXED roles, which Catppuccin has no idea of, take Material's own tones
+//   in the accent's hue, chroma capped (CHROMA_CAP) so they stay pastel.
+//
+// The one place this leaves Catppuccin: the INK of the light scheme. Latte's
+// text is a soft #4c4f69, 7:1 on its base where Material's on-surface reaches
+// about 15:1, and its subtext 5.5:1; on a dense console that reads grey. Both
+// are darkened, same hue, to INK_LIGHT and INK_VARIANT_LIGHT on the base. Latte's own
+// lines are pale too (surface1 is 1.6:1), so outline-variant takes overlay0.
 //
 // Accessibility is then enforced, not hoped for: a role used as text must reach
 // 4.5:1 on every surface it sits on, and an outline 3:1. Latte's accents are
@@ -38,6 +47,16 @@ const DARK = flavors.macchiato;
 
 // Which Catppuccin accent carries which Material accent role.
 const ACCENTS = { primary: 'teal', secondary: 'sapphire', tertiary: 'mauve', error: 'red' };
+
+// The share of the accent in a container, mixed into the flavour's base.
+const CONTAINER_MIX = { light: 0.25, dark: 0.2 };
+// The contrast of a container's ink on it.
+const ON_CONTAINER = 7;
+// Light ink, on the base: Latte's text and subtext darkened to these ratios.
+const INK_LIGHT = 12;
+const INK_VARIANT_LIGHT = 7;
+// The chroma ceiling of the tonal palettes (fixed roles, mat.theme input).
+const CHROMA_CAP = 24;
 
 // The tones Angular Material expects in a palette passed to mat.theme().
 const TONES = [0, 10, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 95, 98, 99, 100];
@@ -95,7 +114,10 @@ function fit(colour, grounds, min, direction) {
 // also where the containers and fixed roles come from. The neutral ramps come
 // from Catppuccin's text and overlay colours, which carry its blue-grey cast.
 
-const palette = (h) => TonalPalette.fromInt(argbFromHex(h));
+const palette = (h) => {
+  const { hue, chroma } = hct(h);
+  return TonalPalette.fromHueAndChroma(hue, Math.min(chroma, CHROMA_CAP));
+};
 const ramps = {
   primary: palette(c(LIGHT, ACCENTS.primary)),
   secondary: palette(c(LIGHT, ACCENTS.secondary)),
@@ -130,7 +152,7 @@ function surfaces(mode) {
       'on-surface': L('text'), //                                       neutral 10
       'on-surface-variant': L('subtext1'), //                           neutral-variant 30
       outline: L('overlay2'), //                                        neutral-variant 50
-      'outline-variant': L('surface1'), //                              neutral-variant 80
+      'outline-variant': L('overlay0'), //                              neutral-variant 80
       // The inverse roles are the OTHER flavour: a snackbar on a Latte page is
       // a piece of Macchiato, which is what Material means by "inverse".
       'inverse-surface': c(DARK, 'base'), //                            neutral 20
@@ -181,7 +203,12 @@ function scheme(mode) {
   const out = { ...s };
 
   out.outline = fit(s.outline, grounds, 3, way);
-  out['on-surface-variant'] = fit(s['on-surface-variant'], grounds, 4.5, way);
+  if (mode === 'light') {
+    out['on-surface'] = fit(s['on-surface'], [s.surface], INK_LIGHT, 'darker');
+    out['on-background'] = out['on-surface'];
+    out['on-surface-variant'] = fit(s['on-surface-variant'], [s.surface], INK_VARIANT_LIGHT, 'darker');
+  }
+  out['on-surface-variant'] = fit(out['on-surface-variant'], grounds, 4.5, way);
 
   for (const [role, accent] of Object.entries(ACCENTS)) {
     // The accent itself, fitted to read as text on every surface.
@@ -189,9 +216,10 @@ function scheme(mode) {
     // Material's on-colour is tone 100 (light) / tone 20 (dark); Catppuccin's
     // ink for an accent is its lightest ground (light) / its crust (dark).
     out['on-' + role] = mode === 'light' ? s['surface-container-lowest'] : c(DARK, 'crust');
-    // No Catppuccin colour: Material's own tones, in the accent's hue.
-    out[role + '-container'] = tone(role, mode === 'light' ? 90 : 30);
-    out['on-' + role + '-container'] = tone(role, mode === 'light' ? 30 : 90);
+    // Catppuccin's tinted surface: the accent mixed into the base, inked with
+    // the accent itself.
+    out[role + '-container'] = mix(c(flavor, accent), s.surface, CONTAINER_MIX[mode]);
+    out['on-' + role + '-container'] = fit(c(flavor, accent), [out[role + '-container']], ON_CONTAINER, way);
     // The fixed roles are the same in both schemes, by definition.
     if (role !== 'error') {
       out[role + '-fixed'] = tone(role, 90);
@@ -210,6 +238,8 @@ const dark = scheme('dark');
 // inverse surface, which is the other scheme's ground.
 light['inverse-primary'] = dark.primary;
 dark['inverse-primary'] = light.primary;
+// Likewise the inverse ink of the dark scheme is the light scheme's ink.
+dark['inverse-on-surface'] = light['on-surface'];
 
 // ── checks ───────────────────────────────────────────────────────────────────
 
@@ -233,7 +263,7 @@ for (const [name, s] of [['light', light], ['dark', dark]]) {
 const PAIRS = [
   ...['primary', 'secondary', 'tertiary', 'error'].flatMap((r) => [
     ['on-' + r, r, 4.5],
-    ['on-' + r + '-container', r + '-container', 4.5],
+    ['on-' + r + '-container', r + '-container', ON_CONTAINER],
   ]),
   ...['primary', 'secondary', 'tertiary'].flatMap((r) => [
     ['on-' + r + '-fixed', r + '-fixed', 4.5],

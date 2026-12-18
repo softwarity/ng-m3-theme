@@ -50,7 +50,9 @@ Material 3 defines each colour role as a tone of a tonal palette. This theme kee
 
 - **Surfaces, text, outlines** are Catppuccin's own colours (`base`, `mantle`, `crust`, `surface0-2`, `text`, `subtext`, `overlay`), each picked for the Material tone it stands for.
 - **Accents**: primary = teal, secondary = sapphire, tertiary = mauve, error = red.
-- **Containers and fixed roles**, which Catppuccin does not have, are Material's own tones in the hue and chroma of the Catppuccin accent.
+- **Containers** are what Catppuccin does for a tinted surface: the accent mixed into the base (25% in light, 20% in dark), inked with the accent at 7:1.
+- **Fixed roles**, which Catppuccin has no idea of, are Material's own tones in the accent's hue, chroma capped so they stay pastel.
+- **Light ink** is the one departure from Catppuccin: Latte's text (7:1 on its base) and subtext (5.5:1) read grey on a dense screen, so they are darkened, same hue, to 12:1 and 7:1. Latte's lines being pale too, `outline-variant` is `overlay0`.
 - **Inverse roles** are the other flavour: a snackbar on a Latte page is a piece of Macchiato.
 
 Contrast is enforced by the generator: every role used as text reaches 4.5:1 on every surface and container, outlines reach 3:1. Latte's accents are pastel (teal is 3.3:1 on Latte base), so in light they are darkened, hue and chroma unchanged, just enough to pass. The header of [`scss/_scheme.scss`](scss/_scheme.scss) lists each colour that was moved.
@@ -66,6 +68,25 @@ $primary-light: map.get(theme.$light, primary);
 ```
 
 In components, use the tokens, never the hex values: `color: var(--mat-sys-primary)`.
+
+### Colours for a canvas
+
+A canvas (ECharts, Chart.js, CodeMirror themes built in JS) does not read CSS, and `getPropertyValue('--mat-sys-primary')` returns the unresolved `light-dark(...)`. Let the browser resolve it through an element:
+
+```ts
+export function cssColor(token: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = `var(${token})`;
+  document.body.appendChild(probe);
+  const value = getComputedStyle(probe).color; // rgb(...), for the scheme on screen
+  probe.remove();
+  return value;
+}
+
+cssColor('--mat-sys-on-surface-variant');
+```
+
+Resolve again when the scheme changes: watch the `style` attribute of `<html>` (a `MutationObserver`) and `matchMedia('(prefers-color-scheme: dark)')`.
 
 ## Light and dark
 

@@ -17,8 +17,8 @@
   }
 
   // An interactive chip (a plain mat-chip given role="button") gets the cursor
-  // that goes with it.
-  .mat-mdc-chip[role='button'] {
+  // that goes with it; a disabled one does not.
+  .mat-mdc-chip[role='button']:not(.mat-mdc-chip-disabled, [aria-disabled='true']) {
     cursor: pointer;
   }
 
