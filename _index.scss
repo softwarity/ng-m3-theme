@@ -1,0 +1,7 @@
+// Root index: lets Sass resolve the bare package name.
+//
+//   @use '@softwarity/ng-m3-theme' as theme;
+//
+// Angular's Sass resolves node_modules by file path, so the real entry point has
+// to be reachable as a directory index from the package root.
+@forward 'scss/index';

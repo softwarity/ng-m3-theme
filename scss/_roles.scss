@@ -1,0 +1,41 @@
+// Role-based visibility: pure CSS, no directive, no runtime. It therefore holds
+// on markup Angular never rendered, and cannot drift from a second
+// implementation.
+//
+// Authoring: `any-role="root dev"` (or `anyRole`: HTML lower-cases attribute
+// names) on any element; space-separated values are OR-ed. The element shows
+// when <body> carries one of those roles as a class; the application puts them
+// there from the current user.
+//
+// HIDE only, never reveal: an element is hidden when no role on <body> lets it
+// through, and otherwise left exactly as its own styles draw it. Revealing with
+// a restated `display` per Material family (and `revert` for the rest) breaks
+// silently, because `revert` is the browser's default, not the element's: an
+// <a mat-menu-item> comes back `inline` instead of Material's `flex`.
+//
+// "No role lets it through" is one :not() per known role, which the cascade
+// expresses directly; the list of roles is closed, so nothing enumerates
+// combinations.
+
+/// @param {List} $known-roles - every role used in an any-role attribute. A role
+///   missing from this list never lets anything through.
+/// @param {String} $superuser-role [null] - a role that lets EVERY gated element
+///   through, whatever its any-role says.
+/// @param {Bool} $apply [true] - false emits nothing (everything visible), handy
+///   for a demo build.
+@mixin roles($known-roles, $superuser-role: null, $apply: true) {
+  @if $apply {
+    @each $attr in (any-role, anyrole) {
+      $not: '';
+      @if $superuser-role {
+        $not: ':not(body.#{$superuser-role} *)';
+      }
+      @each $role in $known-roles {
+        $not: $not + ':not(body.#{$role} [#{$attr}~="#{$role}"])';
+      }
+      [#{$attr}]#{$not} {
+        display: none !important;
+      }
+    }
+  }
+}

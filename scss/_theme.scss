@@ -1,0 +1,60 @@
+// The Material 3 theme: Catppuccin Latte in light, Macchiato in dark.
+//
+// mat.theme() still needs tonal palettes as input (`_palettes.scss`); every
+// colour role it emits is then overridden by the generated scheme
+// (`_scheme.scss`), as light-dark(<Latte>, <Macchiato>). Nothing else is
+// coloured here: components read the --mat-sys-* roles, and only those.
+//
+// ONE stylesheet serves both modes. light-dark() resolves against the CSS
+// `color-scheme` property, which is the only switch: no class, no second theme.
+
+@use 'sass:list';
+@use 'sass:map';
+@use '@angular/material' as mat;
+@use 'config';
+@use 'palettes';
+@use 'scheme';
+
+$_schemes: (light dark, dark light, light, dark);
+
+/// @param {List} $color-scheme [light dark] - the value of the CSS
+///   `color-scheme` property on <html>. `light dark` follows the OS; `light` or
+///   `dark` starts the application in that mode. Either way the tokens hold
+///   both modes, so a runtime switch stays one line:
+///   document.documentElement.style.colorScheme = 'dark' | 'light' | ''.
+/// @param {Number} $density [0] - Material density scale, 0 to -5.
+@mixin theme($color-scheme: light dark, $density: 0) {
+  @if not list.index($_schemes, $color-scheme) {
+    @error 'color-scheme must be one of: light dark, light, dark. Got: #{$color-scheme}';
+  }
+
+  html {
+    // REQUIRED, and not declared by Material: with color-scheme left at its
+    // initial `normal`, light-dark() always resolves to its first argument and
+    // dark mode never engages.
+    color-scheme: $color-scheme;
+
+    @include mat.theme((
+      color: (
+        primary: palettes.$primary-palette,
+        tertiary: palettes.$tertiary-palette,
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: config.$plain-family,
+        brand-family: config.$brand-family,
+        bold-weight: 700,
+        medium-weight: 500,
+        regular-weight: 400,
+      ),
+      density: (
+        scale: $density,
+      ),
+    ));
+
+    // AFTER mat.theme(): every colour role Material defines, Latte | Macchiato.
+    @each $role, $light in scheme.$light {
+      --mat-sys-#{$role}: light-dark(#{$light}, #{map.get(scheme.$dark, $role)});
+    }
+  }
+}

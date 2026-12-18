@@ -1,0 +1,47 @@
+// Material quirks and opt-in variants. Wipe an entry when Material fixes it
+// upstream. Material tokens only: Material 22 reads --mat-* tokens, and the old
+// --mdc-* names override nothing any more.
+
+/// @param {Bool} $uppercase-buttons [true] - M3 leaves button labels as written
+///   (Material 2 uppercased them). true puts the capitals back, on the LABEL
+///   only: mat-icon ligatures are case-sensitive glyph names and stay untouched.
+@mixin material-overrides($uppercase-buttons: true) {
+  @if $uppercase-buttons {
+    .mat-mdc-button-base {
+      --mat-button-filled-label-text-transform: uppercase;
+      --mat-button-tonal-label-text-transform: uppercase;
+      --mat-button-outlined-label-text-transform: uppercase;
+      --mat-button-protected-label-text-transform: uppercase;
+      --mat-button-text-label-text-transform: uppercase;
+    }
+  }
+
+  // An interactive chip (a plain mat-chip given role="button") gets the cursor
+  // that goes with it.
+  .mat-mdc-chip[role='button'] {
+    cursor: pointer;
+  }
+
+  // The inner scroll container needs the .mat-mdc- class (the custom element
+  // selector misses it).
+  .mat-mdc-dialog-content {
+    overflow-x: hidden;
+  }
+
+  // An outlined mat-form-field's floating label sits ~8px above its fieldset,
+  // and the dialog content's overflow:auto clips it when the field comes first.
+  // The <p> is listed because that is how Material's documentation stacks form
+  // fields in a dialog.
+  .mat-mdc-dialog-content > form:first-child,
+  .mat-mdc-dialog-content > p:first-child,
+  .mat-mdc-dialog-content > .mat-mdc-form-field:first-child {
+    margin-top: 12px;
+  }
+
+  // Opt-in via `panelClass: 'snackbar-error'` (an overlay, so global).
+  .snackbar-error {
+    --mat-snack-bar-container-color: var(--mat-sys-error-container);
+    --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
+    --mat-snack-bar-button-color: var(--mat-sys-on-error-container);
+  }
+}

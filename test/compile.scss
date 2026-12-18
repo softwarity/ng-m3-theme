@@ -1,0 +1,8 @@
+// Smoke test: the whole theme, following the OS, with roles.
+@use '../scss/index' as theme;
+
+@include theme.core();
+@include theme.roles((root, dev, app-admin), $superuser-role: root);
+
+.table-wrap { @include theme.table-frame; }
+.banded { @include theme.table-banded-rows; }

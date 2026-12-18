@@ -1,0 +1,54 @@
+// Document-level defaults. Material tokens only.
+
+@use 'config';
+
+@mixin base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: config.$plain-family, system-ui, sans-serif;
+    color: var(--mat-sys-on-surface);
+    background-color: var(--mat-sys-background);
+  }
+
+  // Always-visible, themed scrollbars: macOS hides overlay scrollbars until one
+  // scrolls, which reads as "there is nothing more".
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mat-sys-outline-variant) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--mat-sys-outline-variant);
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--mat-sys-outline);
+    background-clip: content-box;
+  }
+
+  // A browser fills a remembered field with a background of its own, applied
+  // above any author rule: background-color cannot touch it, an inset
+  // box-shadow can, because it paints over that background. Without this,
+  // Chrome's pale fill reads as a slab on the dark scheme. :autofill is the
+  // standard name, :-webkit-autofill what most engines still answer to.
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:autofill,
+  input:autofill:focus {
+    -webkit-text-fill-color: var(--mat-sys-on-surface);
+    -webkit-box-shadow: 0 0 0 1000px var(--mat-sys-surface-container) inset;
+    box-shadow: 0 0 0 1000px var(--mat-sys-surface-container) inset;
+    caret-color: var(--mat-sys-on-surface);
+  }
+}

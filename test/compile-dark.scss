@@ -1,0 +1,6 @@
+// The Meerkat setup: dark from the start, configured families, no uppercase.
+@use '../scss/index' as theme with (
+  $brand-family: 'Roboto',
+);
+
+@include theme.core($color-scheme: dark, $uppercase-buttons: false);

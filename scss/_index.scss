@@ -1,0 +1,60 @@
+// @softwarity/ng-m3-theme - public API.
+//
+//   @use '@softwarity/ng-m3-theme' as theme;
+//
+//   @include theme.core();                                  // follows the OS
+//   @include theme.core($color-scheme: dark);               // starts dark
+//   @include theme.roles((root, dev), $superuser-role: root);
+//
+// Everything is a mixin: a bare @use emits no CSS, so importing the package to
+// read a colour costs nothing.
+
+// Forwarded FIRST, so a `@use ... with (...)` configures them before anything
+// below loads them.
+@forward 'config' show $font-path, $plain-family, $brand-family, $mono-family, $embed-fonts;
+
+@use 'theme';
+@use 'fonts';
+@use 'base';
+@use 'utilities';
+@use 'icon';
+@use 'material-overrides';
+@use 'roles' as roles-mechanism;
+
+// Every colour role (Latte, Macchiato), and the two Catppuccin palettes by name.
+@forward 'scheme' show $light, $dark, $catppuccin-light, $catppuccin-dark;
+
+// The tonal palettes, for an app that needs a specific tone.
+@forward 'palettes' show $primary, $secondary, $tertiary, $neutral, $neutral-variant, $error, $primary-palette, $tertiary-palette;
+
+// table-frame(), table-banded-rows().
+@forward 'table' as table-*;
+
+// The parts, for an application that wants some and not others.
+@forward 'theme' show theme;
+@forward 'fonts' show fonts;
+@forward 'base' show base;
+@forward 'utilities' show utilities;
+@forward 'icon' show icon;
+@forward 'material-overrides' show material-overrides;
+
+/// The whole theme: Material 3 in Catppuccin colours, the fonts, document
+/// defaults, utility classes, mat-icon animations and Material fixes.
+///
+/// @param {List} $color-scheme [light dark] - light dark | light | dark: the CSS
+///   color-scheme of <html>. The tokens carry both modes whichever is chosen.
+/// @param {Number} $density [0] - Material density scale.
+/// @param {Bool} $uppercase-buttons [true] - button labels in capitals.
+@mixin core($color-scheme: light dark, $density: 0, $uppercase-buttons: true) {
+  @include fonts.fonts();
+  @include theme.theme($color-scheme, $density);
+  @include base.base();
+  @include utilities.utilities();
+  @include icon.icon();
+  @include material-overrides.material-overrides($uppercase-buttons);
+}
+
+/// Role-based visibility. Pass the application's own role list.
+@mixin roles($known-roles, $superuser-role: null, $apply: true) {
+  @include roles-mechanism.roles($known-roles, $superuser-role, $apply);
+}

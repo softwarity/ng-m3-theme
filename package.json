@@ -1,0 +1,61 @@
+{
+  "name": "@softwarity/ng-m3-theme",
+  "version": "0.0.0",
+  "description": "Material 3 theme for Angular Material in Catppuccin colours (Latte light, Macchiato dark): every --mat-sys-* colour role, embedded fonts, utility classes and mat-icon animations.",
+  "license": "MIT",
+  "author": "Softwarity",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/softwarity/ng-m3-theme.git"
+  },
+  "homepage": "https://github.com/softwarity/ng-m3-theme#readme",
+  "bugs": {
+    "url": "https://github.com/softwarity/ng-m3-theme/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "angular",
+    "angular-material",
+    "material",
+    "material3",
+    "m3",
+    "theme",
+    "catppuccin",
+    "scss",
+    "design-system"
+  ],
+  "files": [
+    "_index.scss",
+    "scss",
+    "assets"
+  ],
+  "sass": "./scss/_index.scss",
+  "exports": {
+    ".": {
+      "sass": "./scss/_index.scss",
+      "default": "./scss/_index.scss"
+    },
+    "./scss/*": "./scss/*",
+    "./assets/*": "./assets/*",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@angular/material": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@angular/cdk": "^22.3.4",
+    "@angular/material": "^22.3.4",
+    "@catppuccin/palette": "^1.8.0",
+    "@material/material-color-utilities": "^0.3.0",
+    "sass": "^2.1.0"
+  },
+  "scripts": {
+    "scheme": "node scripts/build-scheme.mjs",
+    "build:check": "sass --load-path=node_modules --no-source-map test/compile.scss test/.out.css",
+    "build:check:dark": "sass --load-path=node_modules --no-source-map test/compile-dark.scss test/.out-dark.css",
+    "test": "node scripts/build-scheme.mjs --check && npm run build:check && npm run build:check:dark && node test/check-output.mjs"
+  }
+}

@@ -1,0 +1,78 @@
+// Local @font-face declarations: no CDN, nothing leaves the network at runtime
+// (Meerkat runs with no internet access).
+//
+// The text faces are VARIABLE fonts, one file each for the whole weight range,
+// Latin subset (the unicode-range below says so, and the browser falls back for
+// anything outside it).
+//
+// The icon font is Material Symbols Outlined. Point <mat-icon> at it once, at
+// bootstrap:
+//
+//   inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-outlined');
+
+@use 'config';
+
+$_latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+
+@mixin fonts {
+  @if config.$embed-fonts {
+    @font-face {
+      font-family: 'Roboto';
+      font-style: normal;
+      font-weight: 300 500;
+      font-display: swap;
+      src: url('#{config.$font-path}/roboto-variable.woff2') format('woff2');
+      unicode-range: $_latin;
+    }
+
+    @font-face {
+      font-family: 'Bricolage Grotesque';
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url('#{config.$font-path}/bricolage-grotesque-variable.woff2') format('woff2');
+      unicode-range: $_latin;
+    }
+
+    @font-face {
+      font-family: 'JetBrains Mono';
+      font-style: normal;
+      font-weight: 400 500;
+      font-display: swap;
+      src: url('#{config.$font-path}/jetbrains-mono-variable.woff2') format('woff2');
+      unicode-range: $_latin;
+    }
+
+    @font-face {
+      font-family: 'Material Symbols Outlined';
+      font-style: normal;
+      font-weight: 400;
+      // `block`, not `swap`: an icon font falling back to a text face spells out
+      // the ligature ("autorenew") before it swaps. Better to draw nothing.
+      font-display: block;
+      src: url('#{config.$font-path}/material-symbols-outlined.woff2') format('woff2');
+    }
+  }
+
+  // The glyph class (Google's css2 stylesheet ships only the @font-face).
+  // font-size drives the GLYPH size of a ligature icon font: without the 24px
+  // default, an icon in a context that only sizes its box (a mat-menu-item)
+  // renders at the inherited text size. Icon buttons and .mat-icon-inline set
+  // their own and win on specificity.
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'liga';
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+}

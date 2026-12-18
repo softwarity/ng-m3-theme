@@ -1,0 +1,104 @@
+name: Release
+
+# Bumps package.json, resolves ## NEXT RELEASE into the version, commits and tags
+# locally, publishes to npm, and only then pushes the commit and the tag and
+# creates the GitHub Release (release-flow's `publish` input): a failed publish
+# leaves no tag, no GitHub Release and no release commit to roll back by hand.
+#
+# Needs the repository secret NPM_TOKEN (an npm automation or granular token
+# allowed to publish @softwarity/ng-m3-theme).
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write # commit, tag, GitHub Release
+  id-token: write # npm provenance
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      # setup-node writes an .npmrc that reads it.
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+
+      # Fail before anything is computed if the token cannot publish.
+      - name: Check the npm token
+        run: npm whoami
+
+      - run: npm ci
+
+      # The SCSS must compile before anything is tagged or published.
+      - run: npm test
+
+      # A dry run gives the next version without writing anything, so the README
+      # can show it in the release commit itself.
+      - id: next
+        uses: softwarity/release-flow@v1
+        with:
+          bump: ${{ inputs.bump }}
+          language: node
+          notes-file: RELEASE_NOTES.md
+          dry-run: true
+
+      - name: Write the version into the README
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const marker = /<!-- version -->.*?<!-- \/version -->/;
+            const readme = fs.readFileSync("README.md", "utf8");
+            if (!marker.test(readme)) throw new Error("README.md lost its <!-- version --> marker");
+            fs.writeFileSync("README.md", readme.replace(marker, `<!-- version -->**${process.env.VERSION}**<!-- /version -->`));
+          '
+          # Staged on purpose: release-flow commits the whole index.
+          git add README.md
+
+      - id: release
+        uses: softwarity/release-flow@v1
+        with:
+          bump: ${{ inputs.bump }}
+          language: node
+          notes-file: RELEASE_NOTES.md
+          single-commit: true
+          publish: npm publish --provenance --access public
+
+      - name: Summary
+        env:
+          PREVIOUS: ${{ steps.release.outputs.previous-version }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ steps.release.outputs.tag }}
+          URL: ${{ steps.release.outputs.release-url }}
+        run: |
+          {
+            echo "### @softwarity/ng-m3-theme $PREVIOUS → $VERSION"
+            echo
+            echo "- Tag: \`$TAG\`"
+            echo "- Release: $URL"
+            echo "- Consume: \`npm install @softwarity/ng-m3-theme@$VERSION\`"
+          } >> "$GITHUB_STEP_SUMMARY"

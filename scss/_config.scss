@@ -1,0 +1,27 @@
+// What an application may change, before the first `@use` of the theme:
+//
+//   @use '@softwarity/ng-m3-theme' as theme with (
+//     $brand-family: 'Roboto',
+//   );
+//
+// Everything has a default; none of it is needed.
+
+/// Where the font files are. Angular resolves a url() against the stylesheet
+/// that declares it, here `scss/_fonts.scss`, so the default points at the
+/// package's own `assets/fonts`: the build finds the files, fingerprints them and
+/// writes the right URL for any base href. To serve the fonts yourself, give a
+/// ROOT-RELATIVE path ('/fonts'): Angular leaves those alone. A path relative to
+/// the application ('assets/fonts') cannot be resolved from inside node_modules.
+$font-path: '../assets/fonts' !default;
+
+/// Body text, labels, everything Material calls "plain".
+$plain-family: 'Roboto' !default;
+
+/// Display, headline and title styles: what Material calls "brand".
+$brand-family: 'Bricolage Grotesque' !default;
+
+/// The `.mono` helper: identifiers, addresses, code.
+$mono-family: ('JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace) !default;
+
+/// false: emit no @font-face, for an application that brings its own fonts.
+$embed-fonts: true !default;
