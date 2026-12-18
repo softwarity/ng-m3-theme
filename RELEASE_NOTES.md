@@ -2,6 +2,10 @@
 
 ## NEXT RELEASE
 
+---
+
+## 0.1.3
+
 - Success and warning colours, which Material does not define, added the way Material Theme Builder adds a custom colour: `--theme-success`, `--theme-on-success`, `--theme-success-container`, `--theme-on-success-container`, and the same for `warning`, in `light-dark()`. Catppuccin green and peach, checked like the Material roles (4.5:1 as text on every surface, 7:1 for a container's ink). Utility classes `text-success`, `bg-success`, `bg-success-container`... and Sass maps `$extended-light` / `$extended-dark`.
 - The scrim of an `over` drawer is lighter in light (18% instead of Material's 40% for both schemes), which turned the page under it a heavy grey on Latte.
 - `.material-symbols-outlined` is no longer emitted when `$embed-fonts` lists fonts without `material-symbols`: nothing would draw it.
