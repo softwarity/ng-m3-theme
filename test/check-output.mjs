@@ -41,6 +41,12 @@ for (const file of files) {
   }
 }
 
+// test/compile-dark.scss embeds only roboto and jetbrains-mono.
+const partial = readFileSync(resolve(root, 'test/.out-dark.css'), 'utf8');
+for (const [name, expected] of [['roboto-variable', true], ['jetbrains-mono-variable', true], ['bricolage-grotesque-variable', false], ['material-symbols-outlined', false]]) {
+  if (partial.includes(name + '.woff2') !== expected) errors.push('test/.out-dark.css: ' + name + '.woff2 should ' + (expected ? '' : 'not ') + 'be embedded');
+}
+
 if (errors.length) {
   for (const e of errors) console.error(e);
   console.error('\n' + errors.length + ' problem(s).');

@@ -1,6 +1,8 @@
-// The Meerkat setup: dark from the start, configured families, no uppercase.
+// The Meerkat setup: dark from the start, configured families, no uppercase;
+// and an SVG-icon application: no icon font.
 @use '../scss/index' as theme with (
   $brand-family: 'Roboto',
+  $embed-fonts: (roboto, jetbrains-mono),
 );
 
 @include theme.core($color-scheme: dark, $uppercase-buttons: false);

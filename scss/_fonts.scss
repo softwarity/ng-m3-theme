@@ -10,13 +10,29 @@
 //
 //   inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-outlined');
 
+@use 'sass:list';
+@use 'sass:meta';
 @use 'config';
+
+$_families: (roboto, bricolage-grotesque, jetbrains-mono, material-symbols);
+
+@function _embeds($family) {
+  $choice: config.$embed-fonts;
+  @if $choice == true { @return true; }
+  @if $choice == false or $choice == null { @return false; }
+  @each $item in $choice {
+    @if not list.index($_families, $item) {
+      @error '$embed-fonts: unknown font #{$item}. Known: #{$_families}';
+    }
+  }
+  @return list.index($choice, $family) != null;
+}
 
 $_latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
   U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 
 @mixin fonts {
-  @if config.$embed-fonts {
+  @if _embeds(roboto) {
     @font-face {
       font-family: 'Roboto';
       font-style: normal;
@@ -25,7 +41,9 @@ $_latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, 
       src: url('#{config.$font-path}/roboto-variable.woff2') format('woff2');
       unicode-range: $_latin;
     }
+  }
 
+  @if _embeds(bricolage-grotesque) {
     @font-face {
       font-family: 'Bricolage Grotesque';
       font-style: normal;
@@ -34,7 +52,9 @@ $_latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, 
       src: url('#{config.$font-path}/bricolage-grotesque-variable.woff2') format('woff2');
       unicode-range: $_latin;
     }
+  }
 
+  @if _embeds(jetbrains-mono) {
     @font-face {
       font-family: 'JetBrains Mono';
       font-style: normal;
@@ -43,7 +63,9 @@ $_latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, 
       src: url('#{config.$font-path}/jetbrains-mono-variable.woff2') format('woff2');
       unicode-range: $_latin;
     }
+  }
 
+  @if _embeds(material-symbols) {
     @font-face {
       font-family: 'Material Symbols Outlined';
       font-style: normal;

@@ -23,5 +23,10 @@ $brand-family: 'Bricolage Grotesque' !default;
 /// The `.mono` helper: identifiers, addresses, code.
 $mono-family: ('JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace) !default;
 
-/// false: emit no @font-face, for an application that brings its own fonts.
+/// Which fonts get an @font-face, and therefore a file in the build output.
+/// true: all of them. false: none, for an application that brings its own.
+/// A list picks some: (roboto, bricolage-grotesque, jetbrains-mono,
+/// material-symbols). An application drawing its icons in SVG leaves out
+/// material-symbols and saves about 700 KB, which matters when the build output
+/// is embedded in a binary: Angular copies only the font files a url() names.
 $embed-fonts: true !default;

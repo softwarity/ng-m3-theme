@@ -110,10 +110,12 @@ Set before the first `@use`, all optional:
   $plain-family: 'Roboto',                 // body text
   $brand-family: 'Bricolage Grotesque',    // display, headline, title
   $mono-family: ('JetBrains Mono', ui-monospace, monospace),  // .mono
-  $embed-fonts: true,                      // false: no @font-face, bring your own
+  $embed-fonts: true,                      // false: none; or a list, e.g. (roboto, jetbrains-mono)
   $font-path: '../assets/fonts',           // or a root-relative '/fonts'
 );
 ```
+
+`$embed-fonts` picks among `roboto`, `bricolage-grotesque`, `jetbrains-mono` and `material-symbols`. Angular copies only the font files a `url()` names, so a font left out costs nothing in the build output: an application drawing its icons in SVG drops `material-symbols` and saves about 700 KB.
 
 `$font-path` is resolved by Angular against `scss/_fonts.scss`, which is what lets the build find, fingerprint and emit the font files from `node_modules`. To serve them yourself, give a root-relative path.
 

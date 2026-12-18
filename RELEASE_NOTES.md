@@ -2,6 +2,8 @@
 
 ## NEXT RELEASE
 
+- `$embed-fonts` also takes a list of fonts, among `roboto`, `bricolage-grotesque`, `jetbrains-mono` and `material-symbols`. A font left out gets no `@font-face`, so its file is not copied into the build: an application drawing its icons in SVG drops `material-symbols` and saves about 700 KB.
+
 ---
 
 ## 0.1.1
