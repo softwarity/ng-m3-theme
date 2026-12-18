@@ -48,6 +48,14 @@ const DARK = flavors.macchiato;
 // Which Catppuccin accent carries which Material accent role.
 const ACCENTS = { primary: 'teal', secondary: 'sapphire', tertiary: 'mauve', error: 'red' };
 
+// Extended colours: what Material Theme Builder calls custom colours, roles
+// Material itself does not define. Same four roles as an accent (colour, ink,
+// container, container ink), same contrast guarantees. Emitted as --theme-*,
+// never as --mat-sys-*, so a role Material adds one day cannot collide.
+// Warning is peach rather than yellow: Latte's yellow has to go so dark to read
+// as text that it stops being yellow.
+const EXTENDED = { success: 'green', warning: 'peach' };
+
 // The share of the accent in a container, mixed into the flavour's base.
 const CONTAINER_MIX = { light: 0.25, dark: 0.2 };
 // The contrast of a container's ink on it.
@@ -232,6 +240,21 @@ function scheme(mode) {
   return out;
 }
 
+function extended(mode) {
+  const s = surfaces(mode);
+  const grounds = GROUND_ROLES.map((r) => s[r]);
+  const flavor = mode === 'light' ? LIGHT : DARK;
+  const way = mode === 'light' ? 'darker' : 'lighter';
+  const out = {};
+  for (const [role, accent] of Object.entries(EXTENDED)) {
+    out[role] = fit(c(flavor, accent), grounds, 4.5, way);
+    out['on-' + role] = mode === 'light' ? s['surface-container-lowest'] : c(DARK, 'crust');
+    out[role + '-container'] = mix(c(flavor, accent), s.surface, CONTAINER_MIX[mode]);
+    out['on-' + role + '-container'] = fit(c(flavor, accent), [out[role + '-container']], ON_CONTAINER, way);
+  }
+  return out;
+}
+
 const light = scheme('light');
 const dark = scheme('dark');
 // The inverse primary is the primary of the other scheme: it sits on the
@@ -240,6 +263,8 @@ light['inverse-primary'] = dark.primary;
 dark['inverse-primary'] = light.primary;
 // Likewise the inverse ink of the dark scheme is the light scheme's ink.
 dark['inverse-on-surface'] = light['on-surface'];
+const extLight = extended('light');
+const extDark = extended('dark');
 
 // ── checks ───────────────────────────────────────────────────────────────────
 
@@ -289,6 +314,24 @@ for (const [name, s] of [['light', light], ['dark', dark]]) {
     if (ratio < min) failures.push(name + ': ' + fg + ' on ' + bg + ' = ' + ratio.toFixed(2) + ':1 (< ' + min + ')');
   }
 }
+const EXT_PAIRS = [
+  ...Object.keys(EXTENDED).flatMap((r) => [
+    ['on-' + r, r, 4.5],
+    ['on-' + r + '-container', r + '-container', ON_CONTAINER],
+  ]),
+];
+for (const [name, ext, s] of [['light', extLight, light], ['dark', extDark, dark]]) {
+  for (const [fg, bg, min] of EXT_PAIRS) {
+    const ratio = contrast(ext[fg], ext[bg]);
+    if (ratio < min) failures.push(name + ': ' + fg + ' on ' + bg + ' = ' + ratio.toFixed(2) + ':1 (< ' + min + ')');
+  }
+  for (const r of Object.keys(EXTENDED)) {
+    for (const g of GROUND_ROLES) {
+      const ratio = contrast(ext[r], s[g]);
+      if (ratio < 4.5) failures.push(name + ': ' + r + ' on ' + g + ' = ' + ratio.toFixed(2) + ':1 (< 4.5)');
+    }
+  }
+}
 if (failures.length) throw new Error('contrast:\n  ' + failures.join('\n  '));
 
 // ── output ───────────────────────────────────────────────────────────────────
@@ -316,6 +359,8 @@ const schemeFile =
   '// Dark:\n' + adjusted(dark, DARK) + '\n\n' +
   sassMap('light', sorted(light), 'Every Material 3 colour role, light scheme (Catppuccin ' + LIGHT.name + ').') + '\n' +
   sassMap('dark', sorted(dark), 'Every Material 3 colour role, dark scheme (Catppuccin ' + DARK.name + ').') + '\n' +
+  sassMap('extended-light', sorted(extLight), 'Extended roles (' + Object.entries(EXTENDED).map(([r, a]) => r + ' = ' + a).join(', ') + '), light. Emitted as --theme-*.') + '\n' +
+  sassMap('extended-dark', sorted(extDark), 'Extended roles, dark.') + '\n' +
   sassMap('catppuccin-light', Object.entries(LIGHT.colors).map(([k, v]) => [k, hex(v.hex)]), 'The Catppuccin ' + LIGHT.name + ' palette, for an app that needs a named colour.') + '\n' +
   sassMap('catppuccin-dark', Object.entries(DARK.colors).map(([k, v]) => [k, hex(v.hex)]), 'The Catppuccin ' + DARK.name + ' palette.');
 
@@ -339,7 +384,7 @@ const targets = [
   [new URL('../scss/_scheme.scss', import.meta.url), schemeFile],
   [new URL('../scss/_palettes.scss', import.meta.url), palettesFile],
 ];
-const summary = materialRoles.length + ' roles, ' + PAIRS.length * 2 + ' contrast pairs checked';
+const summary = materialRoles.length + ' roles + ' + Object.keys(extLight).length + ' extended, ' + (PAIRS.length + EXT_PAIRS.length + Object.keys(EXTENDED).length * GROUND_ROLES.length) * 2 + ' contrast pairs checked';
 if (process.argv.includes('--check')) {
   const stale = targets.filter(([url, text]) => {
     try { return readFileSync(url, 'utf8') !== text; } catch { return true; }

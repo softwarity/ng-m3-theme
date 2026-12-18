@@ -56,5 +56,11 @@ $_schemes: (light dark, dark light, light, dark);
     @each $role, $light in scheme.$light {
       --mat-sys-#{$role}: light-dark(#{$light}, #{map.get(scheme.$dark, $role)});
     }
+
+    // Extended roles Material does not define (success, warning), under their
+    // own prefix so a role Material adds one day cannot collide.
+    @each $role, $light in scheme.$extended-light {
+      --theme-#{$role}: light-dark(#{$light}, #{map.get(scheme.$extended-dark, $role)});
+    }
   }
 }

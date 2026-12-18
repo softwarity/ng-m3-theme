@@ -119,6 +119,30 @@ $dark: (
   tertiary-fixed-dim: #d1bfe7,
 );
 
+/// Extended roles (success = green, warning = peach), light. Emitted as --theme-*.
+$extended-light: (
+  on-success: #f7f8fa,
+  on-success-container: #094c00,
+  on-warning: #f7f8fa,
+  on-warning-container: #742800,
+  success: #137300,
+  success-container: #c3ddc3,
+  warning: #ac4000,
+  warning-container: #f3cebb,
+);
+
+/// Extended roles, dark.
+$extended-dark: (
+  on-success: #181926,
+  on-success-container: #bcf1aa,
+  on-warning: #181926,
+  on-warning-container: #ffd3bc,
+  success: #a6da95,
+  success-container: #3e4b4c,
+  warning: #f5a97f,
+  warning-container: #4e4148,
+);
+
 /// The Catppuccin Latte palette, for an app that needs a named colour.
 $catppuccin-light: (
   rosewater: #dc8a78,

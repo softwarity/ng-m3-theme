@@ -38,6 +38,16 @@
     margin-top: 12px;
   }
 
+  // The veil an `over` drawer lays on the page. Material uses one value for
+  // both schemes (neutral-variant 20 at 40%): on Macchiato it barely shows, on
+  // Latte it turns the page under it a heavy grey. Lighter in light.
+  html {
+    --mat-sidenav-scrim-color: light-dark(
+      color-mix(in srgb, var(--mat-sys-neutral-variant20) 18%, transparent),
+      color-mix(in srgb, var(--mat-sys-neutral-variant20) 40%, transparent)
+    );
+  }
+
   // Opt-in via `panelClass: 'snackbar-error'` (an overlay, so global).
   .snackbar-error {
     --mat-snack-bar-container-color: var(--mat-sys-error-container);

@@ -137,6 +137,22 @@ $_spacing: (0: 0, 1: 4px, 2: 8px, 3: 12px, 4: 16px, 6: 24px, 8: 32px);
     .text-on-#{$role}-container { color: var(--mat-sys-on-#{$role}-container); }
   }
 
+  // The extended roles, same pairs, from the --theme-* tokens.
+  @each $role in (success, warning) {
+    .text-#{$role} { color: var(--theme-#{$role}); }
+    .bg-#{$role} {
+      background-color: var(--theme-#{$role});
+      color: var(--theme-on-#{$role});
+    }
+    .text-on-#{$role} { color: var(--theme-on-#{$role}); }
+
+    .bg-#{$role}-container {
+      background-color: var(--theme-#{$role}-container);
+      color: var(--theme-on-#{$role}-container);
+    }
+    .text-on-#{$role}-container { color: var(--theme-on-#{$role}-container); }
+  }
+
   .text-on-surface         { color: var(--mat-sys-on-surface); }
   .text-on-surface-variant { color: var(--mat-sys-on-surface-variant); }
   // An alias: `muted` reads better in markup than the role name.

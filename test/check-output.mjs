@@ -35,6 +35,12 @@ for (const file of files) {
     }
   }
 
+  for (const role of ['success', 'on-success', 'success-container', 'on-success-container', 'warning', 'on-warning', 'warning-container', 'on-warning-container']) {
+    if (!new RegExp('--theme-' + role + ': light-dark\\(#[0-9a-f]{6}, #[0-9a-f]{6}\\);').test(css)) {
+      errors.push(file + ': --theme-' + role + ' is not emitted as light-dark(<light>, <dark>)');
+    }
+  }
+
   // url()s are written relative to scss/_fonts.scss, where Angular resolves them.
   for (const [, url] of css.matchAll(/url\("(\.\.\/assets\/[^"]+)"\)/g)) {
     if (!existsSync(resolve(root, 'scss', url))) errors.push(file + ': ' + url + ' does not exist');

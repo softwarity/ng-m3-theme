@@ -57,7 +57,18 @@ Material 3 defines each colour role as a tone of a tonal palette. This theme kee
 
 Contrast is enforced by the generator: every role used as text reaches 4.5:1 on every surface and container, outlines reach 3:1. Latte's accents are pastel (teal is 3.3:1 on Latte base), so in light they are darkened, hue and chroma unchanged, just enough to pass. The header of [`scss/_scheme.scss`](scss/_scheme.scss) lists each colour that was moved.
 
-Both maps are exported, with the raw Catppuccin palettes:
+### Success and warning
+
+Material defines no success or warning colour. The theme adds them the way Material Theme Builder adds a custom colour: four roles each, generated with the same contrast guarantees (4.5:1 as text on every surface, 7:1 for a container's ink), emitted under their own prefix so a role Material adds one day cannot collide.
+
+| Token | Catppuccin |
+|---|---|
+| `--theme-success`, `--theme-on-success`, `--theme-success-container`, `--theme-on-success-container` | green |
+| `--theme-warning`, `--theme-on-warning`, `--theme-warning-container`, `--theme-on-warning-container` | peach (Latte's yellow would have to go too dark to read as text) |
+
+With the same utility classes as the Material roles: `text-success`, `bg-success`, `bg-success-container`, `text-on-success-container`, and the same for `warning`.
+
+All the maps are exported, with the raw Catppuccin palettes:
 
 ```scss
 @use 'sass:map';
@@ -130,7 +141,7 @@ All bound to Material tokens.
 | Spacing (4px scale: 0 1 2 3 4 6 8) | `p-*` `px-*` `py-*` `pt-*` `pb-*` `pl-*` `pr-*`, the same for `m`, `gap-*` `gap-x-*` `gap-y-*`, `m-auto` `mx-auto` |
 | Sizing | `w-full` `h-full` `w-screen` `h-screen` `min-h-screen` `min-w-0` `min-h-0` |
 | Text | `text-left/center/right` `font-light/normal/medium/bold` `uppercase` `truncate` `nowrap` `mono` |
-| Colours | `text-{primary,secondary,tertiary,error}`, `bg-*` (with its on-colour), `bg-*-container`, `text-on-*`, `text-muted`, `bg-surface`, `bg-surface-container{,-lowest,-low,-high,-highest}`, `border-outline`, `border-outline-variant` |
+| Colours | `text-{primary,secondary,tertiary,error,success,warning}`, `bg-*` (with its on-colour), `bg-*-container`, `text-on-*`, `text-muted`, `bg-surface`, `bg-surface-container{,-lowest,-low,-high,-highest}`, `border-outline`, `border-outline-variant` |
 | Shape, elevation | `rounded-none` `rounded-sm` (4px) `rounded` (8px) `rounded-lg` (12px) `rounded-xl` (16px) `rounded-2xl` (28px) `rounded-full`, from the Material corner roles, `elevation-0..5` |
 | Layout | `overflow-*` `relative` `absolute` `fixed` `sticky` `cursor-pointer` `hide-sm/md/lg` `show-sm-only` |
 | Forms | `textarea.oneline`: a single-line field browsers never autofill |

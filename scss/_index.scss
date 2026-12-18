@@ -21,8 +21,9 @@
 @use 'material-overrides';
 @use 'roles' as roles-mechanism;
 
-// Every colour role (Latte, Macchiato), and the two Catppuccin palettes by name.
-@forward 'scheme' show $light, $dark, $catppuccin-light, $catppuccin-dark;
+// Every colour role (Latte, Macchiato), the extended roles (success, warning),
+// and the two Catppuccin palettes by name.
+@forward 'scheme' show $light, $dark, $extended-light, $extended-dark, $catppuccin-light, $catppuccin-dark;
 
 // The tonal palettes, for an app that needs a specific tone.
 @forward 'palettes' show $primary, $secondary, $tertiary, $neutral, $neutral-variant, $error, $primary-palette, $tertiary-palette;
