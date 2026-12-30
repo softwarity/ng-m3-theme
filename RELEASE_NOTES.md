@@ -2,6 +2,10 @@
 
 ## NEXT RELEASE
 
+---
+
+## 0.2.0
+
 - **Breaking:** `roles()` is removed: showing or hiding elements by role has nothing to do with a theme. It is now its own package, [`@softwarity/css-granted`](https://softwarity.github.io/granted/#/css). Install it, then replace `@include theme.roles(...)` with `@include granted.roles(...)`, after `@use '@softwarity/css-granted' as granted;`. Same arguments, and `any-role` works as before.
 
 ---
