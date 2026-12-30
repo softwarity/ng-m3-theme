@@ -4,7 +4,6 @@
 //
 //   @include theme.core();                                  // follows the OS
 //   @include theme.core($color-scheme: dark);               // starts dark
-//   @include theme.roles((root, dev), $superuser-role: root);
 //
 // Everything is a mixin: a bare @use emits no CSS, so importing the package to
 // read a colour costs nothing.
@@ -19,7 +18,6 @@
 @use 'utilities';
 @use 'icon';
 @use 'material-overrides';
-@use 'roles' as roles-mechanism;
 
 // Every colour role (Latte, Macchiato), the extended roles (success, warning),
 // and the two Catppuccin palettes by name.
@@ -53,9 +51,4 @@
   @include utilities.utilities();
   @include icon.icon();
   @include material-overrides.material-overrides($uppercase-buttons);
-}
-
-/// Role-based visibility. Pass the application's own role list.
-@mixin roles($known-roles, $superuser-role: null, $apply: true) {
-  @include roles-mechanism.roles($known-roles, $superuser-role, $apply);
 }

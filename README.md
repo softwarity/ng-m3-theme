@@ -21,8 +21,6 @@ Peer dependency: `@angular/material` 22 or later.
 @include theme.core();                                    // follows the OS
 // @include theme.core($color-scheme: dark);              // starts in dark
 // @include theme.core($density: -1, $uppercase-buttons: false);
-
-@include theme.roles((root, dev, admin), $superuser-role: root);  // optional
 ```
 
 `core()` emits, in order:
@@ -169,18 +167,6 @@ Mixins, not classes, so they apply where the component needs them:
 .table-wrap { @include theme.table-frame; }        // the scrolling frame
 :host       { @include theme.table-banded-rows; }  // bands + Material hover state layer
 ```
-
-## Role-based visibility
-
-```scss
-@include theme.roles((root, dev, admin), $superuser-role: root);
-```
-
-```html
-<button mat-button any-role="dev admin">Deploy</button>
-```
-
-The element is hidden unless `<body>` carries one of the listed roles as a class (`document.body.classList.add('dev')`). Pure CSS: it also holds on markup Angular did not render. It only ever **hides**, so an element keeps its own `display` when it shows. A role missing from the list never lets anything through. It is no security: the server must refuse what the role does not allow.
 
 ## Development
 
