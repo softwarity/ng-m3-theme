@@ -180,7 +180,7 @@ npm run scheme    # regenerate scss/_scheme.scss and scss/_palettes.scss
 
 ## Release
 
-**Actions → Release**, pick `patch`, `minor` or `major`. The workflow runs the tests, resolves `## NEXT RELEASE` in [RELEASE_NOTES.md](RELEASE_NOTES.md) into the version, commits and tags, publishes to npm, and only then pushes and creates the GitHub Release: a failed publish leaves nothing to roll back. It needs the repository secret `NPM_TOKEN`.
+Every green run on `main` ends on a job waiting for approval, **Release (approve to publish)**. Approve it to release: an empty comment is a `patch`, otherwise write `minor` or `major`. The job resolves `## NEXT RELEASE` in [RELEASE_NOTES.md](RELEASE_NOTES.md) into the version, commits and tags, publishes to npm the package the run tested, and creates the GitHub Release. There is no npm token: npm trusts this workflow.
 
 ## Licence
 
